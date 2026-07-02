@@ -1,0 +1,36 @@
+from sqlalchemy import create_engine
+from sqlalchemy.orm import DeclarativeBase, sessionmaker
+
+from app.config.settings import settings
+
+
+engine = create_engine(
+    settings.database_url,
+    echo=settings.debug,
+)
+
+
+SessionLocal = sessionmaker(
+    bind=engine,
+    autoflush=False,
+    autocommit=False,
+)
+
+
+class Base(DeclarativeBase):
+    """
+    Base class for all SQLAlchemy models.
+    """
+    pass
+
+
+def get_db():
+    """
+    Dependency that provides a database session.
+    """
+    db = SessionLocal()
+
+    try:
+        yield db
+    finally:
+        db.close()

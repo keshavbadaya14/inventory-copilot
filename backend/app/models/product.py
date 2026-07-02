@@ -1,0 +1,55 @@
+from sqlalchemy import Boolean, Numeric, String, Text
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.models.base import BaseModel
+
+
+class Product(BaseModel):
+    """
+    Product master data.
+
+    This table stores product information only.
+    Inventory quantities are stored separately.
+    """
+
+    __tablename__ = "products"
+
+    # stock keeping unit
+    sku: Mapped[str] = mapped_column(
+        String(50),
+        unique=True,
+        nullable=False,
+        index=True,
+    )
+
+    name: Mapped[str] = mapped_column(
+        String(255),
+        nullable=False,
+        index=True,
+    )
+
+    description: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,
+    )
+
+    category: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False,
+    )
+
+    unit_price: Mapped[float] = mapped_column(
+        Numeric(10, 2),
+        nullable=False,
+    )
+    
+    reorder_level: Mapped[int] = mapped_column(
+        nullable=False,
+        default=10,
+    )
+
+    is_active: Mapped[bool] = mapped_column(
+        Boolean,
+        default=True,
+        nullable=False,
+    )

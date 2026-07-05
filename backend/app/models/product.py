@@ -1,5 +1,5 @@
 from sqlalchemy import Boolean, Numeric, String, Text
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import BaseModel
 
@@ -52,4 +52,10 @@ class Product(BaseModel):
         Boolean,
         default=True,
         nullable=False,
+    )
+
+    inventory_items = relationship(
+        "Inventory",
+        back_populates="product",
+        cascade="all, delete-orphan",
     )

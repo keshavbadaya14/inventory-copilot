@@ -1,0 +1,47 @@
+from pydantic import BaseModel, Field
+
+from app.models.enums import TransactionType
+
+
+class InventoryTransactionBase(BaseModel):
+    """
+    Common fields for inventory transactions.
+    """
+
+    transaction_type: TransactionType
+
+    quantity: int = Field(gt=0)
+
+    remarks: str | None = Field(
+        default=None,
+        max_length=500,
+    )
+
+class InventoryTransactionCreate(
+    InventoryTransactionBase
+):
+    """
+    Schema for creating an inventory transaction.
+    """
+
+    inventory_id: int = Field(gt=0)
+
+from datetime import datetime
+
+
+class InventoryTransactionResponse(
+    InventoryTransactionBase
+):
+    """
+    Response schema.
+    """
+
+    id: int
+
+    inventory_id: int
+
+    created_at: datetime
+
+    model_config = {
+        "from_attributes": True
+    }

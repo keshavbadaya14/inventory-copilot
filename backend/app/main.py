@@ -1,14 +1,28 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from app.config.settings import settings
 from app.api.product import router as product_router
 from app.api.warehouse import router as warehouse_router
 from app.api.inventory import router as inventory_router
 from app.core.exception_handlers import register_exception_handlers
 from app.api.inventory_transaction import router as inventory_transaction_router
+from app.api.dashboard import router as dashboard_router
+from app.api.product_analytics import router as product_analytics_router
+from app.api.warehouse_analytics import router as warehouse_analytics_router
+from app.api.chat import router as chat_router
+from app.api.analytics import router as analytics_router
 
 app = FastAPI(
     title=settings.app_name,
     debug=settings.debug,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],     
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 register_exception_handlers(app)
@@ -33,3 +47,8 @@ app.include_router(product_router)
 app.include_router(warehouse_router)
 app.include_router(inventory_router)
 app.include_router(inventory_transaction_router)
+app.include_router(dashboard_router)
+app.include_router(product_analytics_router)
+app.include_router(warehouse_analytics_router)
+app.include_router(chat_router)
+app.include_router(analytics_router)

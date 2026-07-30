@@ -16,3 +16,10 @@ class WarehouseNotFoundError(WarehouseError):
         super().__init__(
             f"Warehouse with id '{warehouse_id}' was not found."
         )
+
+class WarehouseHasInventoryError(Exception):
+
+    def __init__(self):
+        super().__init__(
+            "Cannot delete warehouse because inventory exists. Deactivate it instead."
+        )

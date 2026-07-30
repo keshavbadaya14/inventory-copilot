@@ -16,6 +16,21 @@ class WarehouseCreate(WarehouseBase):
 
 from datetime import datetime
 
+class WarehouseUpdate(WarehouseBase):
+    
+    code: str | None = None
+
+    name: str | None = None
+
+    city: str | None = None
+
+    state: str | None = None
+
+    country: str | None = None
+
+    address: str | None = None
+
+    is_active: bool | None = None
 
 class WarehouseResponse(WarehouseBase):
 

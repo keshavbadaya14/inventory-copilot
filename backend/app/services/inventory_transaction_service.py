@@ -7,13 +7,18 @@ from app.repositories.inventory_repository import (
     InventoryRepository,
 )
 
+from app.utils.pagination import create_pagination_info
+
 from app.repositories.inventory_transaction_repository import (
     InventoryTransactionRepository,
 )
 
 from app.schemas.inventory_transaction import (
     InventoryTransactionCreate,
+    InventoryTransactionResponse,
+    InventoryTransactionCreateResponse
 )
+from app.schemas.common import PaginatedResponse, PaginationInfo
 
 from app.exceptions.inventory import (
     InventoryNotFoundError,
@@ -26,18 +31,20 @@ from app.exceptions.inventory_transaction import (
 
 class InventoryTransactionService:
 
-    def __init__(self, db: Session):
-
+    def __init__(
+        self,
+        db: Session,
+        inventory_repository: InventoryRepository,
+        transaction_repository: InventoryTransactionRepository,
+    ):
         self.db = db
-
-        self.inventory_repository = InventoryRepository(db)
-
-        self.transaction_repository = InventoryTransactionRepository(db)
+        self.inventory_repository = inventory_repository
+        self.transaction_repository = transaction_repository
 
     def create_transaction(
         self,
         transaction_data: InventoryTransactionCreate,
-    ) -> InventoryTransaction:
+    ) -> InventoryTransactionCreateResponse:
         
         inventory = self.inventory_repository.get_by_id(
             transaction_data.inventory_id
@@ -94,7 +101,7 @@ class InventoryTransactionService:
 
             self.db.refresh(transaction)
 
-            return transaction
+            return InventoryTransactionCreateResponse.model_validate(transaction)
 
         except Exception:
 
@@ -116,6 +123,101 @@ class InventoryTransactionService:
                 inventory_id
             )
 
-        return self.transaction_repository.get_by_inventory(
+        transactions = self.transaction_repository.get_by_inventory(
             inventory_id
+        )
+
+        return [
+
+            InventoryTransactionResponse(
+
+                id=row.id,
+
+                transaction_type=row.transaction_type,
+
+                product_id=row.product_id,
+                product_name=row.product_name,
+                sku=row.sku,
+
+                warehouse_id=row.warehouse_id,
+                warehouse_name=row.warehouse_name,
+
+                quantity=row.quantity,
+
+                remarks=row.remarks,
+
+                created_at=row.created_at,
+
+            )
+
+            for row in transactions
+
+        ]
+    
+    def get_transactions(
+        self,
+        page: int,
+        page_size: int,
+        sort: str | None = None,
+        search: str | None = None,
+        transaction_type: TransactionType | None = None,
+        warehouse_id: int | None = None,
+    ) -> PaginatedResponse[InventoryTransactionResponse]:
+        
+        transactions = self.transaction_repository.get_transactions(
+            page=page,
+            page_size=page_size,
+            sort=sort,
+            search=search,
+            transaction_type=transaction_type,
+            warehouse_id=warehouse_id,
+        )
+
+        total_items = self.transaction_repository.count_transactions(
+            search=search,
+            transaction_type=transaction_type,
+            warehouse_id=warehouse_id,
+        )
+
+        pagination = PaginationInfo(
+            **create_pagination_info(
+                page=page,
+                page_size=page_size,
+                total_items=total_items,
+            )
+        )
+
+        items = [
+
+            InventoryTransactionResponse(
+
+                id=row.id,
+
+                transaction_type=row.transaction_type,
+
+                product_id=row.product_id,
+                product_name=row.product_name,
+                sku=row.sku,
+
+                warehouse_id=row.warehouse_id,
+                warehouse_name=row.warehouse_name,
+
+                quantity=row.quantity,
+
+                remarks=row.remarks,
+
+                created_at=row.created_at,
+
+            )
+
+            for row in transactions
+
+        ]
+
+        return PaginatedResponse[InventoryTransactionResponse](
+
+            items=items,
+
+            pagination=pagination,
+
         )

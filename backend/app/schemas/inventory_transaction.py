@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 from app.models.enums import TransactionType
 
@@ -38,10 +38,27 @@ class InventoryTransactionResponse(
 
     id: int
 
-    inventory_id: int
+    product_id: int
+    product_name: str
+    sku: str
+
+    warehouse_id: int
+    warehouse_name: str
+
+    quantity: int
 
     created_at: datetime
 
-    model_config = {
-        "from_attributes": True
-    }
+    model_config = ConfigDict(
+        from_attributes=True,
+    )
+
+class InventoryTransactionCreateResponse(BaseModel):
+    id: int
+    inventory_id: int
+    transaction_type: TransactionType
+    quantity: int
+    remarks: str | None
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)

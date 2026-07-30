@@ -27,3 +27,9 @@ class ProductNotFoundError(ProductError):
         super().__init__(
             f"Product with id '{product_id}' was not found."
         )
+
+class ProductHasInventoryError(Exception):
+    def __init__(self, product_name: str):
+        super().__init__(
+            f"Cannot delete '{product_name}' because inventory exists for this product."
+        )

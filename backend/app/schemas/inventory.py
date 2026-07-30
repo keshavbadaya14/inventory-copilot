@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 
 class InventoryCreate(BaseModel):
@@ -21,15 +21,20 @@ class InventoryResponse(BaseModel):
     id: int
 
     product_id: int
+    product_name: str
+    sku: str
+    category: str
+
     warehouse_id: int
+    warehouse_name: str
 
     quantity: int
     reserved_quantity: int
     available_quantity: int
 
-    class Config:
-        from_attributes = True
-
+    model_config = ConfigDict(
+        from_attributes=True
+    )
 
 class InventoryUpdate(BaseModel):
     """

@@ -59,3 +59,5 @@ class Product(BaseModel):
         back_populates="product",
         cascade="all, delete-orphan",
     )
+
+    

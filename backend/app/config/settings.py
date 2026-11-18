@@ -16,6 +16,8 @@ class Settings(BaseSettings):
 
     groq_api_key: str
 
+    groq_model: str = "openai/gpt-oss-120b"
+
     jwt_secret_key: str
 
     model_config = SettingsConfigDict(

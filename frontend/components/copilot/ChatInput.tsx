@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { SendHorizonal } from "lucide-react";
+import { SendHorizontal } from "lucide-react";
 
 import TextareaAutosize from "react-textarea-autosize";
 
@@ -44,7 +44,8 @@ export default function ChatInput({
             maxRows={6}
             value={message}
             disabled={loading}
-            placeholder="Ask anything about your inventory..."
+            aria-label="Message the inventory assistant"
+            placeholder="Ask about your inventory..."
             onChange={(e) => setMessage(e.target.value)}
             onKeyDown={handleKeyDown}
             className="flex-1 resize-none bg-transparent outline-none"
@@ -55,7 +56,7 @@ export default function ChatInput({
           disabled={loading || !message.trim()}
           className="rounded-lg bg-blue-600 p-3 text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <SendHorizonal size={18} />
+          <SendHorizontal size={18} />
         </button>
       </div>
 

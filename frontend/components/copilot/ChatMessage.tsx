@@ -2,57 +2,53 @@
 
 import { Bot, User } from "lucide-react";
 
-import { ChatMessage as ChatMessageType } from "@/types/copilot";
+import type { ChatMessage as ChatMessageType } from "@/types/copilot";
 
 interface Props {
   message: ChatMessageType;
 }
 
-export default function ChatMessage({
-  message,
-}: Props) {
+export default function ChatMessage({ message }: Props) {
   const isUser = message.role === "user";
 
   return (
     <div
-      className={`flex gap-3 ${
+      className={`flex items-end gap-3 ${
         isUser ? "justify-end" : "justify-start"
       }`}
     >
       {!isUser && (
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white">
-          <Bot size={20} />
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white">
+          <Bot size={18} aria-hidden="true" />
         </div>
       )}
 
       <div
-        className={`max-w-[75%] rounded-2xl px-4 py-3 shadow-sm ${
+        className={`max-w-[85%] rounded-2xl px-4 py-3 shadow-sm sm:max-w-[75%] ${
           isUser
-            ? "bg-blue-600 text-white"
-            : "border bg-white"
+            ? "rounded-br-md bg-blue-600 text-white"
+            : "rounded-bl-md border border-slate-200 bg-white text-slate-800"
         }`}
       >
         <p className="whitespace-pre-wrap break-words text-sm leading-6">
           {message.content}
         </p>
-
-        <p
-          className={`mt-2 text-xs ${
-            isUser
-              ? "text-blue-100"
-              : "text-muted-foreground"
+        <time
+          dateTime={message.created_at}
+          className={`mt-2 block text-[11px] ${
+            isUser ? "text-blue-100" : "text-slate-400"
           }`}
         >
           {new Date(message.created_at).toLocaleTimeString([], {
             hour: "2-digit",
             minute: "2-digit",
           })}
-        </p>
+        </time>
       </div>
 
       {isUser && (
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gray-900 text-white">
-          <User size={20} />
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-white">
+          <User size={18} aria-hidden="true" />
         </div>
       )}
     </div>

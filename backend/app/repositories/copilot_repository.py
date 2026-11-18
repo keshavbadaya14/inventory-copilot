@@ -415,16 +415,26 @@ class CopilotRepository:
 
             select(
 
-                InventoryTransaction.product_id,
+                Inventory.product_id.label("product_id"),
 
                 func.max(
-                    InventoryTransaction.transaction_date
+                    InventoryTransaction.created_at
                 ).label("last_transaction"),
 
             )
 
+            .join(
+
+                Inventory,
+
+                Inventory.id == InventoryTransaction.inventory_id,
+
+            )
+
             .group_by(
-                InventoryTransaction.product_id
+
+                Inventory.product_id,
+
             )
 
             .subquery()
@@ -580,16 +590,26 @@ class CopilotRepository:
 
             select(
 
-                InventoryTransaction.product_id,
+                Inventory.product_id.label("product_id"),
 
                 func.max(
-                    InventoryTransaction.transaction_date
+                    InventoryTransaction.created_at
                 ).label("last_transaction"),
 
             )
 
+            .join(
+
+                Inventory,
+
+                Inventory.id == InventoryTransaction.inventory_id,
+
+            )
+
             .group_by(
-                InventoryTransaction.product_id
+
+                Inventory.product_id,
+
             )
 
             .subquery()

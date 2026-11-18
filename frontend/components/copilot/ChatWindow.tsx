@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-
-import { Bot } from "lucide-react";
+import { Bot, MessageSquare, Plus, Sparkles } from "lucide-react";
 
 import { useCopilot } from "@/hooks/use-copilot";
-
 import ChatInput from "./ChatInput";
 import ChatMessage from "./ChatMessage";
 import SuggestedQuestions from "./SuggestedQuestions";
@@ -13,101 +11,167 @@ import SuggestedQuestions from "./SuggestedQuestions";
 export default function ChatWindow() {
   const {
     messages,
+    conversations,
+    activeConversationId,
     loading,
+    loadingHistory,
     error,
     sendUserMessage,
+    startNewChat,
+    selectConversation,
   } = useCopilot();
 
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({
-      behavior: "smooth",
-    });
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
 
   return (
-    <div className="flex h-[calc(100vh-180px)] flex-col overflow-hidden rounded-xl border bg-white shadow-sm">
-      {/* Header */}
-      <div className="flex items-center gap-3 border-b px-6 py-4">
-        <div className="rounded-full bg-blue-600 p-2 text-white">
-          <Bot size={20} />
+    <div className="grid gap-4 lg:grid-cols-[240px_minmax(0,1fr)]">
+      <aside className="flex max-h-48 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:max-h-[680px]">
+        <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-4 py-4">
+          <h2 className="text-sm font-semibold text-slate-900">Saved chats</h2>
+          <button
+            type="button"
+            onClick={() => void startNewChat()}
+            disabled={loading || loadingHistory}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-blue-600 px-2.5 py-2 text-xs font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Plus size={15} aria-hidden="true" />
+            New chat
+          </button>
         </div>
-
-        <div>
-          <h2 className="text-lg font-semibold">
-            AI Inventory Copilot
-          </h2>
-
-          <p className="text-sm text-muted-foreground">
-            Ask anything about your inventory, products, warehouses, or analytics.
-          </p>
-        </div>
-      </div>
-
-      {/* Messages */}
-      <div className="flex-1 space-y-4 overflow-y-auto bg-slate-50 p-6">
-        {messages.length === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center text-center">
-            <Bot
-              size={48}
-              className="mb-4 text-blue-600"
-            />
-
-            <h3 className="text-xl font-semibold">
-              Welcome to AI Copilot
-            </h3>
-
-            <p className="mt-2 max-w-md text-sm text-muted-foreground">
-              Ask questions about your inventory, warehouse
-              performance, product movement, or analytics.
+        <nav
+          aria-label="Saved conversations"
+          className="flex-1 space-y-1 overflow-y-auto p-2"
+        >
+          {loadingHistory && conversations.length === 0 ? (
+            <p className="px-3 py-2 text-sm text-slate-500">
+              Loading saved chats…
             </p>
+          ) : conversations.length === 0 ? (
+            <p className="px-3 py-2 text-sm text-slate-500">
+              Your conversations will appear here.
+            </p>
+          ) : (
+            conversations.map((conversation) => (
+              <button
+                key={conversation.id}
+                type="button"
+                onClick={() => void selectConversation(conversation.id)}
+                disabled={loading || loadingHistory}
+                aria-pressed={conversation.id === activeConversationId}
+                className={`flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                  conversation.id === activeConversationId
+                    ? "bg-blue-50 font-medium text-blue-800"
+                    : "text-slate-600 hover:bg-slate-100"
+                }`}
+              >
+                <MessageSquare
+                  size={15}
+                  aria-hidden="true"
+                  className="shrink-0"
+                />
+                <span className="truncate">{conversation.title}</span>
+              </button>
+            ))
+          )}
+        </nav>
+      </aside>
 
+      <section className="flex h-[min(680px,calc(100dvh-230px))] min-h-[480px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <header className="flex items-center justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-6">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm">
+            <Bot size={21} aria-hidden="true" />
+          </div>
+          <div className="min-w-0">
+            <h2 className="font-semibold text-slate-900">
+              Inventory assistant
+            </h2>
+            <p className="truncate text-sm text-slate-500">
+              Answers grounded in your inventory data
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => void startNewChat()}
+          disabled={loading || loadingHistory}
+          className="inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50"
+          aria-label="Start a new chat"
+        >
+          <Plus size={16} aria-hidden="true" />
+          <span className="hidden sm:inline">New chat</span>
+        </button>
+      </header>
+
+      <div
+        className="flex-1 space-y-5 overflow-y-auto bg-slate-50/70 px-4 py-5 sm:px-6"
+        aria-live="polite"
+        aria-relevant="additions text"
+      >
+        {loadingHistory && messages.length === 0 ? (
+          <div className="flex h-full items-center justify-center text-sm text-slate-500">
+            Loading your saved conversation…
+          </div>
+        ) : messages.length === 0 ? (
+          <div className="flex min-h-full flex-col justify-center py-4">
+            <div className="mx-auto mb-7 max-w-xl text-center">
+              <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl bg-blue-100 text-blue-700">
+                <Sparkles size={26} aria-hidden="true" />
+              </div>
+              <h3 className="text-xl font-semibold text-slate-900">
+                What would you like to know?
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">
+                Ask in your own words. I can check current stock, flag risks,
+                and find products or warehouses.
+              </p>
+            </div>
             <SuggestedQuestions
-                onSelect={sendUserMessage}
+              onSelect={sendUserMessage}
+              disabled={loading || loadingHistory}
             />
           </div>
         ) : (
           <>
             {messages.map((message) => (
-              <ChatMessage
-                key={message.id}
-                message={message}
-              />
+              <ChatMessage key={message.id} message={message} />
             ))}
 
             {loading && (
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 text-white">
-                  <Bot size={20} />
+              <div className="flex items-center gap-3" role="status">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white">
+                  <Bot size={18} aria-hidden="true" />
                 </div>
-
-                <div className="rounded-2xl border bg-white px-4 py-3 shadow-sm">
-                  <p className="animate-pulse text-sm text-muted-foreground">
-                    AI is thinking...
-                  </p>
+                <div className="rounded-2xl rounded-tl-md border border-slate-200 bg-white px-4 py-3 text-sm text-slate-500 shadow-sm">
+                  Checking that for you…
                 </div>
               </div>
             )}
 
-            {error && (
-              <div className="rounded-lg border border-red-200 bg-red-50 p-4">
-                <p className="text-sm text-red-600">
-                  {error}
-                </p>
-              </div>
-            )}
           </>
         )}
-
+        {error && (
+          <div
+            className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+            role="alert"
+          >
+            <p className="font-medium">I couldn’t complete that request.</p>
+            <p className="mt-1">{error}</p>
+          </div>
+        )}
         <div ref={bottomRef} />
       </div>
 
-      {/* Input */}
       <ChatInput
-        loading={loading}
+        loading={loading || loadingHistory}
         onSend={sendUserMessage}
       />
+      </section>
     </div>
   );
 }

@@ -12,7 +12,7 @@ from sqlalchemy.orm import (
     relationship,
 )
 
-from app.models.base import BaseModel
+from app.models.base import BaseModel, TenantOwned
 
 from typing import TYPE_CHECKING
 
@@ -20,7 +20,7 @@ if TYPE_CHECKING:
     from app.models.product import Product
     from app.models.warehouse import Warehouse
 
-class Inventory(BaseModel):
+class Inventory(TenantOwned, BaseModel):
     """
     Represents inventory of a product inside a warehouse.
     """

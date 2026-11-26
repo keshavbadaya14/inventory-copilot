@@ -1,10 +1,10 @@
-from sqlalchemy import Boolean, Numeric, String, Text
+from sqlalchemy import Boolean, Numeric, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.models.base import BaseModel
+from app.models.base import BaseModel, TenantOwned
 
 
-class Product(BaseModel):
+class Product(TenantOwned, BaseModel):
     """
     Product master data.
 
@@ -13,11 +13,13 @@ class Product(BaseModel):
     """
 
     __tablename__ = "products"
+    __table_args__ = (
+        UniqueConstraint("owner_id", "sku", name="uq_products_owner_sku"),
+    )
 
     # stock keeping unit
     sku: Mapped[str] = mapped_column(
         String(50),
-        unique=True,
         nullable=False,
         index=True,
     )

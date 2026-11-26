@@ -128,6 +128,53 @@ NEXT_PUBLIC_API_URL=http://localhost:8000
 
 Open `http://localhost:3000` in your browser.
 
+## Run with Docker Compose
+
+Docker Compose starts PostgreSQL, the FastAPI backend, and the Next.js frontend.
+Install and start Docker Desktop first.
+
+1. Copy the root `.env.example` to `.env`. Set `POSTGRES_PASSWORD` to a long,
+   URL-safe random value. `FRONTEND_ORIGIN` should be the exact origin from
+   which the browser opens the frontend.
+2. Ensure `backend/.env` exists and has `GROQ_API_KEY` and `JWT_SECRET_KEY`.
+   If it does not exist, copy `backend/.env.example` to create it. Do not
+   overwrite an existing `.env` file. The Compose setup supplies the database
+   connection, disables debug mode, and restricts CORS to `FRONTEND_ORIGIN`.
+3. From the repository root, run:
+
+   ```powershell
+   docker compose --profile email-test up --build -d
+   ```
+
+   Alembic migrations run before the API starts. Before registering any
+   accounts, provision the owner account and assign it any existing unowned
+   records:
+
+   ```powershell
+   docker compose exec api python -m app.cli provision-owner --email you@example.com
+   ```
+
+   The command prompts for the password and confirms the legacy-record
+   assignment. Run it once for the designated owner.
+4. Open `http://localhost:3000` and sign in with the owner account. New users
+   can register at `/register`. Verification emails are captured locally by
+   Mailpit at `http://localhost:8025` and are not sent to real addresses.
+   Password recovery is available from the sign-in page. The API health check
+   is at `http://localhost:8000/health`.
+
+Stop the containers and keep the database volume with
+`docker compose down`. To delete the local database data as well, run
+`docker compose down --volumes`.
+
+This Compose setup is for local validation; it does not by itself provide
+production HTTPS, backups, or a protected AWS network configuration. Do not
+reuse its local database password for a public deployment.
+For public registration, replace the local `SMTP_HOST` and SMTP settings with
+credentials from a real email provider; the same provider sends verification
+and password-reset links. AWS SES production email requires a verified sending
+domain and appropriate DNS records. Do not expose the Mailpit interface
+publicly.
+
 ## Checks
 
 Run backend tests from the `backend` directory:
@@ -142,12 +189,14 @@ Run the frontend linter from the `frontend` directory:
 npm run lint
 ```
 
-## Copilot conversation storage
+## Accounts and Copilot conversation storage
 
-Conversation history is stored in PostgreSQL and associated with an anonymous ID kept in the current browser's local storage. This lets the same browser profile reopen chats after navigating away or reloading. The application does not currently have user accounts, so history is not shared across browsers or devices; clearing the browser's site data also removes the ID used to find those conversations.
+Inventory records and Copilot conversations are scoped to the signed-in account.
+Conversation history is also associated with a browser ID kept in local storage,
+so clearing that browser's site data may hide that browser's saved-chat list.
 
 ## Configuration and security
 
 - Keep `backend/.env` and `frontend/.env.local` private; do not commit API keys, database passwords, or generated secrets.
 - Use a dedicated PostgreSQL database for local development.
-- For deployment, configure the backend and frontend URLs, database credentials, allowed origins, and secrets for your environment. Do not use development secrets in production.
+- For deployment, configure the backend and frontend URLs, database credentials, allowed origins, SMTP settings, and secrets for your environment. Do not use development secrets in production.

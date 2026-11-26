@@ -235,16 +235,19 @@ class TransactionActivityTool:
 
     name = "TransactionActivityTool"
     description = (
-        "Returns the 20 most recent inventory movements from the last 30 "
-        "days, including product, warehouse, movement type, quantity, date, "
-        "and remarks."
+        "Returns the 20 most recent inventory movements, or movements in a "
+        "requested date range, including product, warehouse, movement type, "
+        "quantity, date, and remarks."
     )
 
     def __init__(self, db: Session):
         self.db = db
 
-    def execute(self) -> list[dict]:
-        cutoff = datetime.now(timezone.utc) - timedelta(days=30)
+    def execute(
+        self,
+        start_date: datetime | None = None,
+        end_date: datetime | None = None,
+    ) -> list[dict]:
         statement = (
             select(
                 InventoryTransaction.id.label("transaction_id"),
@@ -265,10 +268,17 @@ class TransactionActivityTool:
             )
             .join(Product, Inventory.product_id == Product.id)
             .join(Warehouse, Inventory.warehouse_id == Warehouse.id)
-            .where(InventoryTransaction.created_at >= cutoff)
             .order_by(InventoryTransaction.created_at.desc())
             .limit(20)
         )
+        if start_date is not None:
+            statement = statement.where(
+                InventoryTransaction.created_at >= start_date
+            )
+        if end_date is not None:
+            statement = statement.where(
+                InventoryTransaction.created_at < end_date
+            )
         rows = self.db.execute(statement).all()
 
         return [

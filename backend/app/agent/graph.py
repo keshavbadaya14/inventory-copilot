@@ -1,5 +1,7 @@
+import calendar
 import json
 import re
+from datetime import datetime, timezone
 from typing import Any
 from uuid import uuid4
 
@@ -144,6 +146,50 @@ RULES
 11. If the available tools cannot answer a question, clearly
     say what information is unavailable.
 """
+
+_MONTH_NUMBERS = {
+    name.casefold(): month
+    for month, name in enumerate(calendar.month_name)
+    if name
+}
+_MONTH_NUMBERS.update(
+    {
+        name.casefold(): month
+        for month, name in enumerate(calendar.month_abbr)
+        if name
+    }
+)
+_MONTH_NUMBERS["sept"] = 9
+_MONTH_PATTERN = re.compile(
+    r"\b("
+    + "|".join(sorted(_MONTH_NUMBERS, key=len, reverse=True))
+    + r")\b(?:\s+month)?(?:\s*,?\s*(?:of\s+)?(20\d{2}))?\b",
+    re.IGNORECASE,
+)
+
+
+def extract_transaction_month_range(
+    query: str,
+    now: datetime | None = None,
+) -> tuple[datetime, datetime] | None:
+    """Return a UTC half-open range for a month named in the query."""
+    match = _MONTH_PATTERN.search(query)
+    if match is None:
+        return None
+
+    month = _MONTH_NUMBERS[match.group(1).casefold()]
+    reference = now or datetime.now(timezone.utc)
+    year = (
+        int(match.group(2))
+        if match.group(2)
+        else reference.year if month <= reference.month else reference.year - 1
+    )
+    next_month = month % 12 + 1
+    next_year = year + (month // 12)
+    return (
+        datetime(year, month, 1, tzinfo=timezone.utc),
+        datetime(next_year, next_month, 1, tzinfo=timezone.utc),
+    )
 
 
 def select_tool_for_query(query: str) -> str | None:
@@ -292,13 +338,22 @@ def create_request_router(
         if tool_name not in available_tools:
             return {"intent": "", "messages": messages}
 
+        tool_args = {}
+        if tool_name == "TransactionActivityTool":
+            month_range = extract_transaction_month_range(routing_query)
+            if month_range:
+                tool_args = {
+                    "start_date": month_range[0].isoformat(),
+                    "end_date": month_range[1].isoformat(),
+                }
+
         messages.append(
             AIMessage(
                 content="",
                 tool_calls=[
                     {
                         "name": tool_name,
-                        "args": {},
+                        "args": tool_args,
                         "id": uuid4().hex,
                         "type": "tool_call",
                     }

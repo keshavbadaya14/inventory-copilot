@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Bot, MessageSquare, Plus, Sparkles } from "lucide-react";
+import { Bot, MessageSquare, Plus, Sparkles, X } from "lucide-react";
 
 import { useCopilot } from "@/hooks/use-copilot";
 import ChatInput from "./ChatInput";
@@ -17,11 +17,19 @@ export default function ChatWindow() {
     loadingHistory,
     error,
     sendUserMessage,
+    editUserMessage,
+    selectPromptVersion,
     startNewChat,
     selectConversation,
+    deleteConversation,
   } = useCopilot();
 
   const bottomRef = useRef<HTMLDivElement>(null);
+  const lastMessage = messages[messages.length - 1];
+  const waitingForFirstToken =
+    loading &&
+    lastMessage?.role === "assistant" &&
+    lastMessage.content.length === 0;
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -56,25 +64,51 @@ export default function ChatWindow() {
             </p>
           ) : (
             conversations.map((conversation) => (
-              <button
+              <div
                 key={conversation.id}
-                type="button"
-                onClick={() => void selectConversation(conversation.id)}
-                disabled={loading || loadingHistory}
-                aria-pressed={conversation.id === activeConversationId}
-                className={`flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                className={`flex items-center gap-1 rounded-lg pr-1 ${
                   conversation.id === activeConversationId
-                    ? "bg-blue-50 font-medium text-blue-800"
-                    : "text-slate-600 hover:bg-slate-100"
+                    ? "bg-blue-50"
+                    : "hover:bg-slate-100"
                 }`}
               >
-                <MessageSquare
-                  size={15}
-                  aria-hidden="true"
-                  className="shrink-0"
-                />
-                <span className="truncate">{conversation.title}</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => void selectConversation(conversation.id)}
+                  disabled={loading || loadingHistory}
+                  aria-pressed={conversation.id === activeConversationId}
+                  className={`flex min-w-0 flex-1 items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                    conversation.id === activeConversationId
+                      ? "font-medium text-blue-800"
+                      : "text-slate-600"
+                  }`}
+                >
+                  <MessageSquare
+                    size={15}
+                    aria-hidden="true"
+                    className="shrink-0"
+                  />
+                  <span className="truncate">{conversation.title}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        `Delete "${conversation.title}"? This cannot be undone.`,
+                      )
+                    ) {
+                      void deleteConversation(conversation.id);
+                    }
+                  }}
+                  disabled={loading || loadingHistory}
+                  aria-label={`Delete ${conversation.title}`}
+                  title="Delete chat"
+                  className="rounded-md p-1.5 text-slate-400 transition hover:bg-red-100 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <X size={15} aria-hidden="true" />
+                </button>
+              </div>
             ))
           )}
         </nav>
@@ -138,11 +172,23 @@ export default function ChatWindow() {
           </div>
         ) : (
           <>
-            {messages.map((message) => (
-              <ChatMessage key={message.id} message={message} />
-            ))}
+            {messages
+              .filter((message) => !waitingForFirstToken || message.content)
+              .map((message) => (
+                <ChatMessage
+                  key={message.id}
+                  message={message}
+                  disabled={loading || loadingHistory}
+                  onEditPrompt={(turnId, content) =>
+                    void editUserMessage(turnId, content)
+                  }
+                  onSelectVersion={(turnId, versionNumber) =>
+                    void selectPromptVersion(turnId, versionNumber)
+                  }
+                />
+              ))}
 
-            {loading && (
+            {loading && waitingForFirstToken && (
               <div className="flex items-center gap-3" role="status">
                 <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white">
                   <Bot size={18} aria-hidden="true" />

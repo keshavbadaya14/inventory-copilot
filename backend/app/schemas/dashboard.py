@@ -91,26 +91,6 @@ class DashboardAlert(BaseModel):
 
     message: str
 
-class DashboardResponse(BaseModel):
-
-    summary: DashboardSummary
-
-    inventory_health: InventoryHealth
-
-    warehouse_summary: list[WarehouseSummary]
-
-    recent_transactions: list[RecentTransaction]
-
-    low_stock_products: list[LowStockProduct]
-
-    top_products: list[TopMovingProduct]
-
-    alerts: list[DashboardAlert]
-
-    category_distribution: list[CategoryDistribution]
-
-    transaction_trend: list[TransactionTrend]
-
 class WarehouseSummary(BaseModel):
     warehouse_id: int
     warehouse_name: str
@@ -142,3 +122,24 @@ class TransactionTrend(BaseModel):
     date: date
 
     transactions: int
+
+
+class DashboardResponse(BaseModel):
+
+    summary: DashboardSummary
+
+    inventory_health: InventoryHealth
+
+    warehouse_summary: list[WarehouseSummary]
+
+    recent_transactions: list[RecentTransaction]
+
+    low_stock_products: list[LowStockProduct]
+
+    top_products: list[TopMovingProduct]
+
+    alerts: list[DashboardAlert]
+
+    category_distribution: list[CategoryDistribution]
+
+    transaction_trend: list[TransactionTrend]

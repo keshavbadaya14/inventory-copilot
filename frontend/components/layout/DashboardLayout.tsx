@@ -1,5 +1,6 @@
 import Sidebar from "./Sidebar";
 import Header from "./Header";
+import { RequireAuth } from "@/components/auth/RequireAuth";
 
 interface Props {
   children: React.ReactNode;
@@ -9,7 +10,8 @@ export default function DashboardLayout({
   children,
 }: Props) {
   return (
-    <div className="flex">
+    <RequireAuth>
+      <div className="flex">
 
       <Sidebar />
 
@@ -23,6 +25,7 @@ export default function DashboardLayout({
 
       </div>
 
-    </div>
+      </div>
+    </RequireAuth>
   );
 }

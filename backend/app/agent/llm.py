@@ -12,4 +12,5 @@ def get_llm() -> ChatGroq:
         model=settings.groq_model,
         temperature=0,
         api_key=settings.groq_api_key,
+        streaming=True,
     )

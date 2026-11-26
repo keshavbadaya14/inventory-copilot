@@ -11,6 +11,7 @@ class Settings(BaseSettings):
 
     app_name: str = "Inventory Copilot"
     debug: bool = True
+    allowed_origins: list[str] = ["*"]
 
     database_url: str
 
@@ -19,6 +20,17 @@ class Settings(BaseSettings):
     groq_model: str = "openai/gpt-oss-120b"
 
     jwt_secret_key: str
+    jwt_access_token_minutes: int = 60
+    email_verification_token_minutes: int = 30
+    password_reset_token_minutes: int = 30
+    frontend_url: str = "http://localhost:3000"
+    smtp_host: str | None = None
+    smtp_port: int = 1025
+    smtp_username: str | None = None
+    smtp_password: str | None = None
+    smtp_starttls: bool = False
+    smtp_use_ssl: bool = False
+    smtp_from_address: str = "noreply@inventory-copilot.local"
 
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",

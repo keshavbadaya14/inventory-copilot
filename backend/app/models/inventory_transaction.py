@@ -10,11 +10,11 @@ from sqlalchemy.orm import (
     relationship,
 )
 
-from app.models.base import BaseModel
+from app.models.base import BaseModel, TenantOwned
 from app.models.enums import TransactionType
 
 
-class InventoryTransaction(BaseModel):
+class InventoryTransaction(TenantOwned, BaseModel):
     """
     Represents one inventory movement.
     """

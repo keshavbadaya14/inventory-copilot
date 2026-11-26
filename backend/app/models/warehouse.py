@@ -1,20 +1,22 @@
-from sqlalchemy import String, Boolean
+from sqlalchemy import String, Boolean, UniqueConstraint
 
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.models.base import BaseModel
+from app.models.base import BaseModel, TenantOwned
 
 
-class Warehouse(BaseModel):
+class Warehouse(TenantOwned, BaseModel):
     """
     Represents a physical warehouse.
     """
 
     __tablename__ = "warehouses"
+    __table_args__ = (
+        UniqueConstraint("owner_id", "code", name="uq_warehouses_owner_code"),
+    )
 
     code: Mapped[str] = mapped_column(
         String(30),
-        unique=True,
         index=True,
         nullable=False,
     )

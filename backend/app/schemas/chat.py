@@ -7,6 +7,7 @@ from pydantic import BaseModel
 class ChatRequest(BaseModel):
     message: str
     conversation_id: int | None = None
+    edit_turn_id: int | None = None
 
 
 class ChatMessage(BaseModel):
@@ -14,11 +15,15 @@ class ChatMessage(BaseModel):
     role: Literal["user", "assistant"]
     content: str
     created_at: datetime
+    turn_id: int | None = None
+    version: int = 1
+    version_count: int = 1
 
 
 class ChatResponse(BaseModel):
     conversation_id: int
     message: ChatMessage
+    user_message: ChatMessage | None = None
 
 
 class ConversationSummary(BaseModel):
